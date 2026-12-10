@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}HelperHub – Domestic Helper Job Portal | Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <span class="badge bg-light text-primary border px-3 py-2 rounded-pill fw-bold text-uppercase mb-3">
+          <i class="bi bi-stars text-warning me-1"></i> Trusted Domestic Helper Portal
+        </span>
+        <h1 class="hero-title">
+          Connecting Households With <span>Reliable Domestic Helpers</span>
+        </h1>
+        <p class="hero-lead mx-auto">
+          HelperHub bridges the gap between verified domestic workers looking for fair opportunities and families seeking reliable help. Direct messaging, clear salary negotiation, and transparent manual reviews.
+        </p>
+
+        <!-- CTA Action Buttons -->
+        <div class="d-flex justify-content-center gap-3 flex-wrap mb-4">
+          <a href="{{ url_for('jobs') }}" class="btn btn-primary-custom btn-lg px-4 shadow-sm">
+            <i class="bi bi-search me-2"></i> Find a Job
+          </a>
+          <a href="{{ url_for('register') }}" class="btn btn-secondary-custom btn-lg px-4 shadow-sm">
+            <i class="bi bi-person-plus me-2"></i> Hire a Helper
+          </a>
+        </div>
+
+        <!-- Quick Search Bar -->
+        <div class="card p-2 shadow-sm border-0 bg-white max-w-600 mx-auto" style="max-width: 650px;">
+          <form action="{{ url_for('jobs') }}" method="get" class="d-flex flex-column flex-sm-row gap-2">
+            <input type="text" name="q" class="form-control border-0 bg-light" placeholder="Search by role (e.g. Cook, Maid, Driver) or city...">
+            <button type="submit" class="btn btn-primary-custom px-4">Search</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Categories Strip -->
+<div class="container my-5">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h5 class="fw-bold text-dark mb-0"><i class="bi bi-grid-fill text-primary me-2"></i> Browse by Category</h5>
+    <a href="{{ url_for('jobs') }}" class="small text-decoration-none text-primary fw-bold">View all categories &rarr;</a>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% for cat in job_categories %}
+      <a href="{{ url_for('jobs', category=cat) }}" class="category-pill">
+        <i class="bi bi-tag-fill text-muted"></i> {{ cat }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Key Platform Statistics -->
+<div class="container my-5">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number">{{ stats.total_workers }}</div>
+          <div class="stat-label">Registered Workers</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number">{{ stats.total_employers }}</div>
+          <div class="stat-label">Registered Employers</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-building"></i></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number">{{ stats.total_jobs }}</div>
+          <div class="stat-label">Active Opportunities</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-briefcase-fill"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- How It Works Section -->
+<section class="container my-5 py-3">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold text-dark">How HelperHub Works</h2>
+    <p class="text-muted">A clear, dignified, and straightforward platform for both workers and families.</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- For Workers -->
+    <div class="col-lg-6">
+      <div class="card card-custom h-100 p-4 border-top border-4 border-primary">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="stat-icon bg-primary text-white" style="width: 40px; height: 40px; font-size: 1.1rem;">
+            <i class="bi bi-person-workspace"></i>
+          </div>
+          <h4 class="fw-bold mb-0 text-dark">For Workers</h4>
+        </div>
+        <ul class="list-unstyled mt-3">
+          <li class="d-flex gap-3 mb-3">
+            <span class="badge bg-light text-primary border rounded-circle p-2 fs-6" style="width: 32px; height: 32px;">1</span>
+            <div>
+              <strong>Create Profile & Upload Documents</strong>
+              <p class="small text-muted mb-0">Showcase your domestic skills, experience, and submit ID copies for manual review.</p>
+            </div>
+          </li>
+          <li class="d-flex gap-3 mb-3">
+            <span class="badge bg-light text-primary border rounded-circle p-2 fs-6" style="width: 32px; height: 32px;">2</span>
+            <div>
+              <strong>Search Local Jobs</strong>
+              <p class="small text-muted mb-0">Explore household jobs in your city filtered by schedule, salary range, and category.</p>
+            </div>
+          </li>
+          <li class="d-flex gap-3">
+            <span class="badge bg-light text-primary border rounded-circle p-2 fs-6" style="width: 32px; height: 32px;">3</span>
+            <div>
+              <strong>Apply & Negotiate Salary Directly</strong>
+              <p class="small text-muted mb-0">Submit applications and discuss work terms directly with employers via chat.</p>
+            </div>
+          </li>
+        </ul>
+        <div class="mt-auto pt-3">
+          <a href="{{ url_for('register') }}" class="btn btn-outline-primary w-100 fw-bold">Sign Up as a Worker</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- For Employers -->
+    <div class="col-lg-6">
+      <div class="card card-custom h-100 p-4 border-top border-4 border-success">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="stat-icon bg-success text-white" style="width: 40px; height: 40px; font-size: 1.1rem;">
+            <i class="bi bi-house-door"></i>
+          </div>
+          <h4 class="fw-bold mb-0 text-dark">For Employers</h4>
+        </div>
+        <ul class="list-unstyled mt-3">
+          <li class="d-flex gap-3 mb-3">
+            <span class="badge bg-light text-success border rounded-circle p-2 fs-6" style="width: 32px; height: 32px;">1</span>
+            <div>
+              <strong>Post Your Requirements</strong>
+              <p class="small text-muted mb-0">Specify job role, timings (live-in/live-out), required skills, and salary budget.</p>
+            </div>
+          </li>
+          <li class="d-flex gap-3 mb-3">
+            <span class="badge bg-light text-success border rounded-circle p-2 fs-6" style="width: 32px; height: 32px;">2</span>
+            <div>
+              <strong>Review Worker Profiles</strong>
+              <p class="small text-muted mb-0">Inspect applicant experience, skills, and administrator document review status.</p>
+            </div>
+          </li>
+          <li class="d-flex gap-3">
+            <span class="badge bg-light text-success border rounded-circle p-2 fs-6" style="width: 32px; height: 32px;">3</span>
+            <div>
+              <strong>Shortlist & Hire Confidently</strong>
+              <p class="small text-muted mb-0">Chat with applicants, align on salary proposals, and confirm hiring with full peace of mind.</p>
+            </div>
+          </li>
+        </ul>
+        <div class="mt-auto pt-3">
+          <a href="{{ url_for('register') }}" class="btn btn-outline-success w-100 fw-bold">Sign Up as an Employer</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Jobs Grid -->
+<section class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold text-dark mb-1">Recent Job Openings</h2>
+      <p class="text-muted mb-0">Latest opportunities posted by households in your area.</p>
+    </div>
+    <a href="{{ url_for('jobs') }}" class="btn btn-outline-primary btn-sm">Explore All Jobs</a>
+  </div>
+
+  <div class="row g-4">
+    {% for j in recent_jobs %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card card-custom h-100 p-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt text-danger me-1"></i>{{ j.city }}</span>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ j.category }}</span>
+          </div>
+          <h5 class="fw-bold text-dark mb-1">{{ j.title }}</h5>
+          <p class="small text-muted mb-2"><i class="bi bi-person me-1"></i>{{ j.employer_name }} &bull; {{ j.work_schedule }}</p>
+          <p class="text-secondary small mb-3 flex-grow-1">
+            {{ j.description[:120] }}{% if j.description|length > 120 %}...{% endif %}
+          </p>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <span class="fw-bold text-success">{{ j.salary_range or 'Competitive' }}</span>
+            <a href="{{ url_for('job_details', job_id=j.id) }}" class="btn btn-sm btn-primary-custom">View Details</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12 text-center py-5">
+        <i class="bi bi-briefcase fs-1 text-muted"></i>
+        <p class="text-muted mt-2">No active jobs found right now.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Safety, Privacy, and Honest Verification Notice -->
+<section class="container my-5">
+  <div class="notice-box shadow-sm">
+    <div class="d-flex align-items-start gap-3">
+      <i class="bi bi-shield-check text-primary fs-2"></i>
+      <div>
+        <h5 class="fw-bold text-dark mb-1">Transparent & Honest Document Verification</h5>
+        <p class="text-muted mb-2">
+          HelperHub respects security, privacy, and full transparency. In this platform, document verification represents manual review and inspection performed by authorized administrators.
+        </p>
+        <p class="small text-muted mb-0">
+          <strong>Important Notice:</strong> We do not claim official police or government identity clearance. No connection is made to UIDAI or law enforcement databases. Documents are stored in secure private server storage and manually examined for basic administrative completeness.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

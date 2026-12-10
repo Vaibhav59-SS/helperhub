@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Worker Profile – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card card-custom p-4 shadow-sm">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="stat-icon bg-primary-subtle text-primary">
+            <i class="bi bi-person-badge"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold text-dark mb-0">Worker Profile Details</h3>
+            <p class="text-muted small mb-0">Complete your profile to help household employers match with your experience.</p>
+          </div>
+        </div>
+
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" required pattern="[A-Za-z\s]+" title="Full name can only contain letters and spaces" value="{{ current_user.name }}">
+              <div class="form-text small text-muted">Only letters and spaces allowed.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Contact Mobile Number</label>
+              <input type="tel" name="phone" class="form-control" maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric" placeholder="10-digit mobile number" title="10-digit mobile number" value="{{ profile.phone if profile else current_user.phone }}">
+              <div class="form-text small text-muted">10 digits (numbers only).</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">City / Location</label>
+              <input type="text" name="city" class="form-control" placeholder="e.g. Mumbai, SambhajiNagar, Pune" value="{{ profile.city if profile else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Experience in Years</label>
+              <input type="number" name="experience_years" class="form-control" min="0" max="60" value="{{ profile.experience_years if profile else 0 }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Preferred Schedule</label>
+              <select name="preferred_job_type" class="form-select">
+                {% for sch in work_schedules %}
+                  <option value="{{ sch }}" {% if profile and profile.preferred_job_type == sch %}selected{% endif %}>{{ sch }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Expected Salary / Pay</label>
+              <input type="text" name="expected_salary" class="form-control" placeholder="e.g. ₹18,000 / month" value="{{ profile.expected_salary if profile else '' }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Domestic Skills (Comma separated)</label>
+            <input type="text" name="skills" class="form-control" placeholder="e.g. Vegetarian Cooking, Deep House Cleaning, Childcare, Elderly Assistance" value="{{ profile.skills if profile else '' }}">
+            <div class="form-text small">Enter comma-separated domestic specialties to appear in search filters.</div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">About You & Work Experience</label>
+            <textarea name="bio" class="form-control" rows="4" placeholder="Briefly describe your background, previous household work, honesty, punctuality, and language proficiency...">{{ profile.bio if profile else '' }}</textarea>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('worker_dashboard') }}" class="btn btn-light border">Back to Dashboard</a>
+            <button type="submit" class="btn btn-primary-custom px-4">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

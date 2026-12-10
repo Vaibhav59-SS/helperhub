@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Job Posting' if mode == 'edit' else 'Post a New Job' }} – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('employer_dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ 'Edit Job' if mode == 'edit' else 'Post New Job' }}</li>
+        </ol>
+      </nav>
+
+      <div class="card card-custom p-4 shadow-sm">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="stat-icon bg-success-subtle text-success">
+            <i class="bi bi-briefcase-fill"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold text-dark mb-0">{{ 'Edit Job Details' if mode == 'edit' else 'Post a Job Listing' }}</h3>
+            <p class="text-muted small mb-0">Specify role requirements, salary budget, and schedule to match with suitable candidates.</p>
+          </div>
+        </div>
+
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <!-- Company / Employer Name & Job Title -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Company / Hiring Organization</label>
+              <input type="text" name="company_name" class="form-control" placeholder="Company or Household Name" value="{{ job.company_name if job else '' }}">
+              <div class="form-text small">Display name shown on the job listing.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Job Title <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control" required maxlength="120" placeholder="e.g. Full-time Cook, Office Caretaker, Driver" value="{{ job.title if job else '' }}">
+            </div>
+          </div>
+
+          <!-- Category and Schedule -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+              <select name="category" class="form-select" required>
+                {% for cat in job_categories %}
+                  <option value="{{ cat }}" {% if job and job.category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Work Schedule <span class="text-danger">*</span></label>
+              <select name="work_schedule" class="form-select" required>
+                {% for sch in work_schedules %}
+                  <option value="{{ sch }}" {% if job and job.work_schedule == sch %}selected{% endif %}>{{ sch }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <!-- City and Salary Range -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">City / Location <span class="text-danger">*</span></label>
+              <input type="text" name="city" class="form-control" required maxlength="100" placeholder="e.g. Mumbai, Pune, SambhajiNagar" value="{{ job.city if job else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Salary / Compensation Budget</label>
+              <input type="text" name="salary_range" class="form-control" placeholder="e.g. ₹20,000 - ₹25,000 / month (Negotiable)" value="{{ job.salary_range if job else '' }}">
+            </div>
+          </div>
+
+          <!-- Required Skills & Experience -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Required Skills (Comma separated)</label>
+              <input type="text" name="required_skills" class="form-control" placeholder="e.g. Cooking, Housekeeping, Driving, Maintenance" value="{{ job.required_skills if job else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Experience Needed</label>
+              <input type="text" name="experience_required" class="form-control" placeholder="e.g. 2+ years" value="{{ job.experience_required if job else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Apply Deadline</label>
+              <input type="date" name="deadline" class="form-control" value="{{ job.deadline if job else '' }}">
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Job Description, Shift Timings & Employee Perks <span class="text-danger">*</span></label>
+            <textarea name="description" class="form-control" rows="5" required placeholder="Describe daily duties, work hours, overtime policy, food/lodging perks, and company expectations...">{{ job.description if job else '' }}</textarea>
+            <div class="form-text small">Maximum 4,000 characters.</div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('employer_dashboard') }}" class="btn btn-light border">Cancel</a>
+            <button type="submit" class="btn btn-primary-custom px-4">
+              <i class="bi bi-check2-circle me-1"></i> {{ 'Update Job Details' if mode == 'edit' else 'Publish Job Posting' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}About HelperHub – Domestic Helper Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <!-- Title -->
+      <div class="text-center mb-5">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-bold text-uppercase mb-2">
+          Academic Project Overview
+        </span>
+        <h1 class="fw-bold text-dark">About HelperHub</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 680px;">
+          A transparent, direct, and structured platform connecting household employers with skilled domestic helpers.
+        </p>
+      </div>
+
+      <!-- Motivation Card -->
+      <div class="card card-custom p-4 mb-4 shadow-sm">
+        <h4 class="fw-bold text-dark mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i> Project Objectives & Context</h4>
+        <p class="text-secondary" style="line-height: 1.7;">
+          Domestic work plays a vital role in everyday urban life, providing essential support in cooking, housekeeping, childcare, and elderly assistance. However, the domestic helper hiring market remains largely informal and fragmented, often relying on word of mouth or unregulated intermediaries.
+        </p>
+        <p class="text-secondary" style="line-height: 1.7;">
+          <strong>HelperHub</strong> was engineered as a final-year B.Tech Computer Science Capstone Project to provide an organized, responsive, and dignified web platform. It empowers domestic helpers to create structured profiles showcasing their skills, browse matching local openings, apply with clear terms, and negotiate salary directly with employers.
+        </p>
+      </div>
+
+      <!-- Architecture & Tech Stack -->
+      <div class="card card-custom p-4 mb-4 shadow-sm">
+        <h4 class="fw-bold text-dark mb-3"><i class="bi bi-cpu-fill text-primary me-2"></i> Technical Architecture</h4>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded border h-100">
+              <strong class="d-block text-dark mb-2"><i class="bi bi-server me-1 text-primary"></i> Backend & Database</strong>
+              <ul class="small text-muted mb-0">
+                <li><strong>Python Flask:</strong> Lightweight WSGI application architecture.</li>
+                <li><strong>SQLite 3:</strong> ACID-compliant relational storage with foreign key constraints enabled.</li>
+                <li><strong>Parameterized SQL:</strong> Comprehensive protection against SQL injection.</li>
+                <li><strong>Werkzeug Security:</strong> High-grade cryptographic password hashing (Scrypt).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded border h-100">
+              <strong class="d-block text-dark mb-2"><i class="bi bi-window-sidebar me-1 text-primary"></i> Frontend & Accessibility</strong>
+              <ul class="small text-muted mb-0">
+                <li><strong>HTML5 & CSS3:</strong> Mobile-first responsive layouts with Bootstrap 5.</li>
+                <li><strong>Vanilla JavaScript:</strong> Interactive filters, CSRF protection, and modals.</li>
+                <li><strong>Web Speech API:</strong> Local browser voice recognition and text-to-speech page reader.</li>
+                <li><strong>Unencrypted Document Storage:</strong> Clean file inspection for authorized reviewers.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verification Transparency Box -->
+      <div class="notice-box shadow-sm mb-4">
+        <h5 class="fw-bold text-dark mb-2"><i class="bi bi-shield-check text-primary me-2"></i> Document Verification & Safety Policy</h5>
+        <p class="small text-muted mb-2">
+          HelperHub adheres to strict honesty regarding verification boundaries:
+        </p>
+        <ul class="small text-muted mb-0">
+          <li><strong>Manual Review Only:</strong> When a worker uploads a document, it is queued for visual manual examination by an administrator.</li>
+          <li><strong>No Official Clearance Claimed:</strong> The portal does not query UIDAI, PAN, or state police databases.</li>
+          <li><strong>Unencrypted Storage for Inspection:</strong> In accordance with project requirements, uploaded documents are stored as ordinary files in a private directory outside the public web root.</li>
+          <li><strong>Video KYC Placeholder:</strong> Appointment scheduling is provided as an architectural feature; biometric facial recognition requires third-party API integration.</li>
+        </ul>
+      </div>
+
+      <div class="text-center pt-2">
+        <a href="{{ url_for('jobs') }}" class="btn btn-primary-custom px-4 me-2">Browse Domestic Jobs</a>
+        <a href="{{ url_for('contact') }}" class="btn btn-outline-secondary px-4">Contact Developer</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

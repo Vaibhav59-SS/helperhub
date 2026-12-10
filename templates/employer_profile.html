@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Company / Employer Profile – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card card-custom p-4 shadow-sm">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="stat-icon bg-success-subtle text-success">
+            <i class="bi bi-building"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold text-dark mb-0">Company / Employer Profile</h3>
+            <p class="text-muted small mb-0">Manage your business or household profile details so candidates can learn about your employment terms.</p>
+          </div>
+        </div>
+
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Company / Organization / Household Name <span class="text-danger">*</span></label>
+              <input type="text" name="company_or_household" class="form-control" required placeholder="e.g. Apex Domestic Services Ltd or Gupta Residence" value="{{ profile.company_or_household if profile else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Company / Employer Type</label>
+              <select name="company_type" class="form-select">
+                <option value="Company / Business" {% if profile and profile.company_type == 'Company / Business' %}selected{% endif %}>Company / Business Enterprise</option>
+                <option value="Domestic Staffing Agency" {% if profile and profile.company_type == 'Domestic Staffing Agency' %}selected{% endif %}>Domestic Staffing & Placement Agency</option>
+                <option value="Hospitality / Facility Services" {% if profile and profile.company_type == 'Hospitality / Facility Services' %}selected{% endif %}>Hospitality / Facility Management</option>
+                <option value="Private Household / Family" {% if profile and profile.company_type == 'Private Household / Family' %}selected{% endif %}>Private Household / Family</option>
+                <option value="Other" {% if profile and profile.company_type == 'Other' %}selected{% endif %}>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Industry / Domain</label>
+              <input type="text" name="industry" class="form-control" placeholder="e.g. Domestic Staffing, Housekeeping, Hospitality" value="{{ profile.industry if profile else 'Domestic Staffing & Facility Services' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Company Website (Optional)</label>
+              <input type="url" name="website" class="form-control" placeholder="https://example.com" value="{{ profile.website if profile else '' }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Contact Person Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" required pattern="[A-Za-z\s]+" title="Name can only contain letters and spaces" value="{{ current_user.name }}">
+              <div class="form-text small text-muted">Only letters and spaces allowed.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Contact Mobile Number</label>
+              <input type="tel" name="phone" class="form-control" maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric" placeholder="10-digit mobile number" title="10-digit mobile number" value="{{ profile.phone if profile else current_user.phone }}">
+              <div class="form-text small text-muted">10 digits (numbers only).</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">City</label>
+              <input type="text" name="city" class="form-control" placeholder="e.g. Mumbai, Pune, SambhajiNagar" value="{{ profile.city if profile else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Office / Household Address</label>
+              <input type="text" name="address" class="form-control" placeholder="e.g. 102 Business Hub, Bandra West" value="{{ profile.address if profile else '' }}">
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">About Company / Family Environment & Employee Perks</label>
+            <textarea name="about" class="form-control" rows="4" placeholder="Describe working conditions, employee benefits (meals, PF, paid leaves, timely payment), and company overview...">{{ profile.about if profile else '' }}</textarea>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('employer_dashboard') }}" class="btn btn-light border">Back to Dashboard</a>
+            <button type="submit" class="btn btn-primary-custom px-4">Save Company Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

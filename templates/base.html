@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HelperHub – Domestic Helper Job Portal{% endblock %}</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Style -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('home') }}">
+        <i class="bi bi-house-heart-fill"></i> HelperHub
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('jobs') }}"><i class="bi bi-briefcase me-1"></i> Browse Jobs</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('about') }}"><i class="bi bi-info-circle me-1"></i> About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('contact') }}"><i class="bi bi-envelope me-1"></i> Contact</a>
+          </li>
+        </ul>
+
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          {% if current_user %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+              </a>
+            </li>
+
+            {% if current_user.role == 'worker' %}
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('applications') }}">
+                  <i class="bi bi-file-earmark-text me-1"></i> Applications
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('verification') }}">
+                  <i class="bi bi-shield-check me-1"></i> Verification
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('video_kyc') }}">
+                  <i class="bi bi-camera-video me-1"></i> Video KYC
+                </a>
+              </li>
+            {% elif current_user.role == 'employer' %}
+              <li class="nav-item">
+                <a class="nav-link text-success fw-bold" href="{{ url_for('new_job') }}">
+                  <i class="bi bi-plus-circle me-1"></i> Post a Job
+                </a>
+              </li>
+            {% elif current_user.role == 'admin' %}
+              <li class="nav-item">
+                <a class="nav-link text-primary fw-bold" href="{{ url_for('admin_dashboard') }}">
+                  <i class="bi bi-shield-lock me-1"></i> Admin Console
+                </a>
+              </li>
+            {% endif %}
+
+            <!-- Messages Link with Badge -->
+            <li class="nav-item">
+              <a class="nav-link position-relative" href="{{ url_for('conversations_list') }}" title="Messages">
+                <i class="bi bi-chat-dots fs-5"></i>
+                {% if unread_messages > 0 %}
+                  <span class="position-absolute top-1 start-100 translate-middle badge rounded-pill bg-danger">
+                    {{ unread_messages }}
+                  </span>
+                {% endif %}
+              </a>
+            </li>
+
+            <!-- Notifications Link with Badge -->
+            <li class="nav-item me-2">
+              <a class="nav-link position-relative" href="{{ url_for('notifications') }}" title="Notifications">
+                <i class="bi bi-bell fs-5"></i>
+                {% if unread_notifications > 0 %}
+                  <span class="position-absolute top-1 start-100 translate-middle badge rounded-pill bg-danger">
+                    {{ unread_notifications }}
+                  </span>
+                {% endif %}
+              </a>
+            </li>
+
+            <!-- User Dropdown Menu -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" id="userMenuDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="badge bg-secondary me-1 text-uppercase">{{ current_user.role }}</span>
+                <strong>{{ current_user.name }}</strong>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenuDropdown">
+                <li><h6 class="dropdown-header">{{ current_user.email }}</h6></li>
+                <li><hr class="dropdown-divider"></li>
+                {% if current_user.role == 'worker' %}
+                  <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="bi bi-person me-2"></i> Edit Profile</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('verification') }}"><i class="bi bi-file-earmark-check me-2"></i> Upload Documents</a></li>
+                {% elif current_user.role == 'employer' %}
+                  <li><a class="dropdown-item" href="{{ url_for('employer_profile') }}"><i class="bi bi-building me-2"></i> Employer Profile</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('new_job') }}"><i class="bi bi-plus-square me-2"></i> Create Job</a></li>
+                {% elif current_user.role == 'admin' %}
+                  <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-gear me-2"></i> Manage Portal</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="post" action="{{ url_for('logout') }}" class="px-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="dropdown-item text-danger rounded">
+                      <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('login') }}">Sign In</a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a class="btn btn-primary-custom" href="{{ url_for('register') }}">Join Now</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% set alert_class = 'alert-info' %}
+          {% if category == 'error' or category == 'danger' %}
+            {% set alert_class = 'alert-danger' %}
+          {% elif category == 'success' %}
+            {% set alert_class = 'alert-success' %}
+          {% elif category == 'warning' %}
+            {% set alert_class = 'alert-warning' %}
+          {% endif %}
+          <div class="alert {{ alert_class }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Page Main Content -->
+  <main class="py-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Floating Voice Assistant Widget -->
+  <div class="voice-assistant-fab">
+    <button id="voice-toggle-btn" class="btn-voice" title="Voice Assistant & Guide">
+      <i class="bi bi-mic-fill"></i>
+    </button>
+  </div>
+
+  <div id="voice-panel" class="voice-panel" style="display: none;">
+    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+      <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-mic me-1 text-primary"></i> Voice Assistant</h6>
+      <button id="voice-close-btn" class="btn-close btn-sm" aria-label="Close"></button>
+    </div>
+    <p class="small text-muted mb-2">Speak voice commands or listen to page guidance.</p>
+    
+    <div class="d-flex gap-2 mb-2">
+      <button id="voice-listen-btn" class="btn btn-sm btn-outline-primary flex-fill">
+        <i class="bi bi-record-circle me-1"></i> Speak Command
+      </button>
+      <button id="voice-speak-btn" class="btn btn-sm btn-outline-secondary flex-fill">
+        <i class="bi bi-volume-up me-1"></i> Read Page
+      </button>
+      <button id="voice-stop-btn" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-stop-circle"></i>
+      </button>
+    </div>
+
+    <div class="bg-light p-2 rounded small border mb-2">
+      <div id="voice-status" class="fw-semibold text-primary">Ready. Click 'Speak Command' and say "open jobs", "open profile", or "search for cook".</div>
+      <div id="voice-transcript" class="text-muted fst-italic mt-1"></div>
+    </div>
+    <div class="small text-muted" style="font-size: 0.72rem;">
+      Note: Uses Web Speech API (Chrome/Edge recommended). Audio is processed locally by the browser.
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <h5 class="fw-bold text-dark"><i class="bi bi-house-heart-fill text-primary"></i> HelperHub</h5>
+          <p class="small text-muted">
+            A specialized domestic helper job portal connecting trustworthy workers and verified employers with transparent direct communication, fair negotiation, and manual verification management.
+          </p>
+        </div>
+        <div class="col-md-3">
+          <h6 class="fw-bold text-dark">Quick Navigation</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-1"><a href="{{ url_for('jobs') }}">Browse Domestic Jobs</a></li>
+            <li class="mb-1"><a href="{{ url_for('register') }}">Create an Account</a></li>
+            <li class="mb-1"><a href="{{ url_for('about') }}">About HelperHub</a></li>
+            <li class="mb-1"><a href="{{ url_for('contact') }}">Contact & Feedback</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold text-dark">Academic Demo Notice</h6>
+          <p class="small text-muted mb-1">
+            Built as a B.Tech Computer Science Capstone Project.
+          </p>
+          <p class="small text-muted">
+            <i class="bi bi-shield-exclamation text-warning me-1"></i>
+            Manual inspection of uploaded documents is an administrative check only and does not contact police or UIDAI databases.
+          </p>
+        </div>
+      </div>
+      <hr class="my-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap small text-muted">
+        <div>&copy; 2026 HelperHub Portal. All rights reserved.</div>
+        <div>Designed for Final Year Computer Science Demonstration</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <!-- Client Application JS -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

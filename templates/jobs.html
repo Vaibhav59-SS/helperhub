@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Domestic Jobs – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Header Banner -->
+  <div class="mb-4">
+    <h2 class="fw-bold text-dark mb-1">Domestic Helper Marketplace</h2>
+    <p class="text-muted">Find verified household opportunities matching your skills, schedule, and city.</p>
+  </div>
+
+  <!-- Search & Filter Card -->
+  <div class="card card-custom p-3 mb-4 shadow-sm">
+    <form method="get" action="{{ url_for('jobs') }}">
+      <div class="row g-2 align-items-center">
+        <!-- Search Keyword -->
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" name="q" value="{{ q }}" class="form-control border-start-0" placeholder="Job title, skills, or keywords...">
+          </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="col-sm-6 col-md-2">
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in job_categories %}
+              <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- City Filter -->
+        <div class="col-sm-6 col-md-2">
+          <select name="city" class="form-select">
+            <option value="">All Cities</option>
+            {% for c in cities %}
+              <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Schedule Filter -->
+        <div class="col-sm-6 col-md-2">
+          <select name="schedule" class="form-select">
+            <option value="">All Schedules</option>
+            {% for sch in work_schedules %}
+              <option value="{{ sch }}" {% if selected_schedule == sch %}selected{% endif %}>{{ sch }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Sort & Submit -->
+        <div class="col-sm-6 col-md-2 d-flex gap-1">
+          <button type="submit" class="btn btn-primary-custom flex-grow-1">Filter</button>
+          {% if q or selected_category or selected_city or selected_schedule %}
+            <a href="{{ url_for('jobs') }}" class="btn btn-outline-secondary" title="Clear Filters">
+              <i class="bi bi-x-lg"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Results Count -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="text-muted small">
+      Showing <strong>{{ jobs|length }}</strong> available opportunities
+      {% if q %}for "<em>{{ q }}</em>"{% endif %}
+      {% if selected_category %}&bull; Category: <strong>{{ selected_category }}</strong>{% endif %}
+      {% if selected_city %}&bull; City: <strong>{{ selected_city }}</strong>{% endif %}
+    </div>
+  </div>
+
+  <!-- Job Cards Grid -->
+  <div class="row g-4">
+    {% for j in jobs %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card card-custom h-100 p-3 d-flex flex-column">
+          <!-- Card Header Info -->
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ j.category }}</span>
+            <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt text-danger me-1"></i>{{ j.city }}</span>
+          </div>
+
+          <h5 class="fw-bold text-dark mb-1">
+            <a href="{{ url_for('job_details', job_id=j.id) }}" class="text-dark text-decoration-none hover-primary">
+              {{ j.title }}
+            </a>
+          </h5>
+          <div class="small text-muted mb-2">
+            {% if j.company_name %}
+              <i class="bi bi-building-fill text-primary me-1"></i><strong>{{ j.company_name }}</strong>
+              {% if j.company_type %}<span class="badge bg-light text-secondary border ms-1" style="font-size: 0.65rem;">{{ j.company_type }}</span>{% endif %}
+            {% else %}
+              <i class="bi bi-person-fill text-secondary me-1"></i>{{ j.employer_name }}
+            {% endif %}
+            &bull; <i class="bi bi-clock me-1"></i>{{ j.work_schedule }}
+          </div>
+
+          <p class="text-secondary small mb-3 flex-grow-1">
+            {{ j.description[:130] }}{% if j.description|length > 130 %}...{% endif %}
+          </p>
+
+          {% if j.required_skills %}
+            <div class="mb-3">
+              <div class="d-flex flex-wrap gap-1">
+                {% for sk in j.required_skills.split(',')[:3] %}
+                  <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">{{ sk.strip() }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+            <div>
+              <span class="fw-bold text-success d-block">{{ j.salary_range or 'Competitive' }}</span>
+              <span class="text-muted" style="font-size: 0.72rem;">Posted {{ j.created_at[:10] }}</span>
+            </div>
+            <a href="{{ url_for('job_details', job_id=j.id) }}" class="btn btn-sm btn-primary-custom">
+              View & Apply
+            </a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="card card-custom p-5 text-center text-muted">
+          <i class="bi bi-search fs-1 text-secondary d-block mb-3"></i>
+          <h4 class="fw-bold text-dark">No Jobs Found</h4>
+          <p class="text-muted mb-3">We couldn't find any job postings matching your selected filters.</p>
+          <div>
+            <a href="{{ url_for('jobs') }}" class="btn btn-primary-custom">Reset Search Filters</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

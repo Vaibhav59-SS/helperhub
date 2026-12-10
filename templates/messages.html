@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+
+{% block title %}Messages & Negotiation – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      {% if mode == 'chat' %}
+        <!-- Active Chat Mode Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <a href="{{ url_for('conversations_list') }}" class="btn btn-sm btn-outline-secondary me-2">
+              <i class="bi bi-arrow-left me-1"></i> All Conversations
+            </a>
+            <span class="badge bg-secondary text-uppercase">{{ other.role }}</span>
+            <strong class="fs-5 text-dark ms-2">{{ other.name }}</strong>
+            {% if app_relation %}
+              <span class="small text-muted ms-2">&bull; Position: <strong>{{ app_relation.title }}</strong></span>
+            {% endif %}
+          </div>
+          <span class="small text-muted"><i class="bi bi-shield-check text-success me-1"></i> Authorized Direct Chat</span>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- TWO-WAY SALARY & TERMS NEGOTIATION HUB -->
+        <!-- ======================================================== -->
+        {% if app_relation %}
+          <div class="card card-custom mb-3 shadow-sm border-2 {% if active_negotiation and active_negotiation.status == 'Accepted' %}border-success{% elif active_negotiation and active_negotiation.status == 'Pending' %}border-warning{% else %}border-primary{% endif %}">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center py-2 px-3">
+              <span class="fw-bold text-dark small">
+                <i class="bi bi-cash-coin text-warning me-1"></i> Two-Way Terms & Compensation Negotiation
+              </span>
+              {% if active_negotiation %}
+                <span class="badge-status badge-{{ active_negotiation.status|lower }} py-0 px-2" style="font-size: 0.72rem;">
+                  {{ active_negotiation.status }}
+                </span>
+              {% endif %}
+            </div>
+
+            <div class="card-body p-3">
+              {% if active_negotiation and active_negotiation.status == 'Accepted' %}
+                <!-- Case 1: Finalized Agreement -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <div>
+                    <h6 class="fw-bold text-success mb-1">
+                      <i class="bi bi-check-circle-fill me-1"></i> Employment Terms Mutually Agreed!
+                    </h6>
+                    <p class="small text-muted mb-0">
+                      Agreed Compensation: <strong class="text-dark">{{ active_negotiation.salary_offer }}</strong> &bull;
+                      Schedule: <strong class="text-dark">{{ active_negotiation.work_schedule or 'Standard' }}</strong>
+                    </p>
+                  </div>
+                  <a href="{{ url_for('view_agreement', negotiation_id=active_negotiation.id) }}" class="btn btn-sm btn-success px-3 fw-bold">
+                    <i class="bi bi-file-earmark-text me-1"></i> View Agreement Slip
+                  </a>
+                </div>
+
+              {% elif active_negotiation and active_negotiation.status == 'Pending' %}
+                <!-- Case 2: Active Pending Proposal -->
+                {% set is_recipient = (active_negotiation.proposed_by_role == 'employer' and current_user.role == 'worker') or (active_negotiation.proposed_by_role == 'worker' and current_user.role == 'employer') %}
+
+                <div class="row align-items-center g-3">
+                  <div class="col-md-7">
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-1" style="font-size: 0.75rem;">
+                      {{ 'Company Offer' if active_negotiation.proposed_by_role == 'employer' else 'Candidate Proposal' }}
+                    </span>
+                    <h5 class="fw-bold text-dark mb-1">
+                      Offered Pay: <span class="text-success">{{ active_negotiation.salary_offer }}</span>
+                    </h5>
+                    <div class="small text-muted">
+                      {% if active_negotiation.work_schedule %}
+                        <span><i class="bi bi-clock me-1"></i>{{ active_negotiation.work_schedule }}</span> &bull;
+                      {% endif %}
+                      {% if active_negotiation.joining_date %}
+                        <span><i class="bi bi-calendar-event me-1"></i>Start: {{ active_negotiation.joining_date }}</span>
+                      {% endif %}
+                    </div>
+                    {% if active_negotiation.benefits_terms %}
+                      <div class="small text-secondary mt-1"><strong>Perks:</strong> {{ active_negotiation.benefits_terms }}</div>
+                    {% endif %}
+                    {% if active_negotiation.notes %}
+                      <div class="small text-muted fst-italic mt-1">"{{ active_negotiation.notes }}"</div>
+                    {% endif %}
+                  </div>
+
+                  <div class="col-md-5 text-md-end">
+                    {% if is_recipient %}
+                      <!-- Recipient Actions: Accept, Counter, Decline -->
+                      <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                        <form method="post" action="{{ url_for('accept_negotiation', negotiation_id=active_negotiation.id) }}" class="d-inline" onsubmit="return confirm('Accept this offer and finalize the employment agreement?');">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <button type="submit" class="btn btn-sm btn-success fw-bold">
+                            <i class="bi bi-check-lg me-1"></i> Accept Offer
+                          </button>
+                        </form>
+
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#counterOfferForm">
+                          <i class="bi bi-arrow-repeat me-1"></i> Counter-Offer
+                        </button>
+
+                        <form method="post" action="{{ url_for('decline_negotiation', negotiation_id=active_negotiation.id) }}" class="d-inline" onsubmit="return confirm('Decline this proposal?');">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <button type="submit" class="btn btn-sm btn-outline-danger">
+                            Decline
+                          </button>
+                        </form>
+                      </div>
+                    {% else %}
+                      <!-- Proposer view -->
+                      <div class="badge bg-light text-muted border p-2 text-start">
+                        <i class="bi bi-hourglass-split me-1 text-warning"></i>
+                        Awaiting decision from <strong>{{ other.name }}</strong>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+
+              {% else %}
+                <!-- Case 3: No Active Offer (or previous declined/countered) -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <div>
+                    <h6 class="fw-bold text-dark mb-1">Align on Compensation & Work Terms</h6>
+                    <p class="small text-muted mb-0">Both candidate and company can submit structured compensation proposals.</p>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary-custom" data-bs-toggle="collapse" data-bs-target="#counterOfferForm">
+                    <i class="bi bi-plus-circle me-1"></i> Submit Negotiation Proposal
+                  </button>
+                </div>
+              {% endif %}
+
+              <!-- Collapsible Counter-Offer Form -->
+              <div class="collapse mt-3 pt-3 border-top" id="counterOfferForm">
+                <h6 class="fw-bold text-dark mb-2">
+                  <i class="bi bi-pencil-square me-1 text-primary"></i> Propose Terms / Counter-Offer
+                </h6>
+                <form method="post" action="{{ url_for('propose_negotiation', application_id=app_relation.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                  <div class="row g-2 mb-2">
+                    <div class="col-sm-6">
+                      <label class="form-label small fw-semibold">Offered / Expected Compensation <span class="text-danger">*</span></label>
+                      <input type="text" name="salary_offer" class="form-control form-control-sm" required placeholder="e.g. ₹22,000 / month or ₹200 / hr">
+                    </div>
+                    <div class="col-sm-6">
+                      <label class="form-label small fw-semibold">Work Schedule / Hours</label>
+                      <input type="text" name="work_schedule" class="form-control form-control-sm" placeholder="e.g. Full-time 9 AM - 6 PM (Mon-Sat)">
+                    </div>
+                  </div>
+
+                  <div class="row g-2 mb-2">
+                    <div class="col-sm-6">
+                      <label class="form-label small fw-semibold">Earliest Joining Date</label>
+                      <input type="date" name="joining_date" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-sm-6">
+                      <label class="form-label small fw-semibold">Perks / Special Terms</label>
+                      <input type="text" name="benefits_terms" class="form-control form-control-sm" placeholder="e.g. Travel allowance, meals, performance bonus">
+                    </div>
+                  </div>
+
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Remarks / Message</label>
+                    <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="Explain your proposal..."></textarea>
+                  </div>
+
+                  <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-sm btn-light border" data-bs-toggle="collapse" data-bs-target="#counterOfferForm">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-primary-custom px-3">
+                      <i class="bi bi-send-fill me-1"></i> Send Proposal to {{ other.name }}
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Negotiation History Accordion -->
+              {% if negotiation_history|length > 1 %}
+                <div class="mt-3 pt-2 border-top">
+                  <a class="small text-decoration-none text-muted fw-bold d-inline-flex align-items-center" data-bs-toggle="collapse" href="#negotiationRounds">
+                    <i class="bi bi-clock-history me-1"></i> View Negotiation Rounds ({{ negotiation_history|length }}) &darr;
+                  </a>
+                  <div class="collapse mt-2" id="negotiationRounds">
+                    <div class="bg-light p-2 rounded small border">
+                      {% for n in negotiation_history %}
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                          <span>
+                            <strong>{{ n.sender_name }}</strong> ({{ n.proposed_by_role|capitalize }}):
+                            <span class="text-success fw-bold">{{ n.salary_offer }}</span>
+                            {% if n.work_schedule %}&bull; {{ n.work_schedule }}{% endif %}
+                          </span>
+                          <span class="badge-status badge-{{ n.status|lower }} py-0 px-1" style="font-size: 0.65rem;">
+                            {{ n.status }}
+                          </span>
+                        </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- ======================================================== -->
+        <!-- CHAT CONVERSATION CONTAINER (REACT REAL-TIME MOUNT POINT) -->
+        <!-- ======================================================== -->
+        <div id="react-chat-root"
+             data-current-user-id="{{ current_user.id }}"
+             data-current-user-name="{{ current_user.name }}"
+             data-other-id="{{ other.id }}"
+             data-other-name="{{ other.name }}"
+             data-other-role="{{ other.role }}"
+             data-csrf-token="{{ csrf_token }}">
+          <!-- Static Fallback Chat Thread (Replaced automatically by React) -->
+          <div class="chat-container shadow-sm mb-3">
+            <div id="chat-messages" class="chat-messages">
+              {% if messages %}
+                {% for m in messages %}
+                  <div class="chat-bubble {% if m.sender_id == current_user.id %}sent{% else %}received{% endif %}">
+                    <div class="small fw-bold mb-1 opacity-75">
+                      {{ m.sender_name }}
+                    </div>
+                    <div>{{ m.body }}</div>
+                    {% if m.salary_proposal %}
+                      <div class="chat-salary-badge">
+                        <i class="bi bi-currency-rupee me-1"></i>Proposed: {{ m.salary_proposal }}
+                      </div>
+                    {% endif %}
+                    <div class="small opacity-75 text-end mt-1" style="font-size: 0.7rem;">
+                      {{ m.created_at[11:16] }} &bull; {{ m.created_at[:10] }}
+                    </div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="text-center text-muted my-auto py-5">
+                  <i class="bi bi-chat-quote fs-1 text-secondary d-block mb-2"></i>
+                  <p class="mb-0">No messages exchanged yet.</p>
+                  <span class="small">Start the discussion regarding work scope, timings, and salary terms.</span>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Message Composition Input Form Fallback -->
+            <div class="p-3 bg-white border-top">
+              <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div class="row g-2 mb-2">
+                  <div class="col-md-9">
+                    <textarea name="body" class="form-control" rows="2" required maxlength="2000" placeholder="Type your message here..."></textarea>
+                  </div>
+                  <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary-custom w-100 h-100 py-2">
+                      <i class="bi bi-send-fill me-1"></i> Send
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <script id="initial-messages-data" type="application/json">
+          {{ (messages_json if messages_json is defined else [])|tojson|safe }}
+        </script>
+
+      {% else %}
+        <!-- Conversations Inbox List Mode -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="fw-bold text-dark mb-0"><i class="bi bi-chat-dots-fill text-primary me-2"></i> Messages & Negotiations</h3>
+            <p class="text-muted small mb-0">Direct conversations and compensation negotiations with employers and candidates.</p>
+          </div>
+        </div>
+
+        <div class="card card-custom">
+          <div class="card-body-custom p-0">
+            {% if conversations %}
+              <div class="list-group list-group-flush">
+                {% for conv in conversations %}
+                  <a href="{{ url_for('messages', other_id=conv.partner.id) }}" class="list-group-item list-group-item-action p-3 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="stat-icon bg-light text-primary border" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                        <i class="bi bi-person"></i>
+                      </div>
+                      <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                          <strong class="text-dark">{{ conv.partner.name }}</strong>
+                          <span class="badge bg-secondary text-uppercase" style="font-size: 0.65rem;">{{ conv.partner.role }}</span>
+                          {% if conv.partner.job_title %}
+                            <span class="badge bg-light text-dark border" style="font-size: 0.7rem;">{{ conv.partner.job_title }}</span>
+                          {% endif %}
+                        </div>
+                        <p class="text-secondary small mb-0 text-truncate" style="max-width: 480px;">
+                          {% if conv.last_message %}
+                            {% if conv.last_message.sender_id == current_user.id %}
+                              <span class="text-muted">You:</span>
+                            {% endif %}
+                            {{ conv.last_message.body }}
+                          {% else %}
+                            <span class="fst-italic text-muted">No messages sent yet. Click to start chatting.</span>
+                          {% endif %}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="text-end">
+                      {% if conv.unread_count > 0 %}
+                        <span class="badge rounded-pill bg-danger mb-1">{{ conv.unread_count }} new</span>
+                      {% endif %}
+                      {% if conv.last_message %}
+                        <div class="small text-muted" style="font-size: 0.75rem;">{{ conv.last_message.created_at[:10] }}</div>
+                      {% endif %}
+                    </div>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="p-5 text-center text-muted">
+                <i class="bi bi-chat-left-text fs-1 text-secondary d-block mb-3"></i>
+                <h5 class="fw-bold text-dark">No Active Conversations</h5>
+                <p class="text-muted small mb-0">Conversations open when workers apply for employer job postings.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {% if mode == 'chat' %}
+    <!-- Local React 18 & ReactDOM with CDN Fallback -->
+    <script src="{{ url_for('static', filename='js/react.production.min.js') }}"></script>
+    <script>
+      if (!window.React) {
+        document.write('<script src="https://unpkg.com/react@18/umd/react.production.min.js"><\/script>');
+      }
+    </script>
+    <script src="{{ url_for('static', filename='js/react-dom.production.min.js') }}"></script>
+    <script>
+      if (!window.ReactDOM) {
+        document.write('<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"><\/script>');
+      }
+    </script>
+    <!-- Real-time React Chat Component -->
+    <script src="{{ url_for('static', filename='js/chat-react.js') }}"></script>
+  {% endif %}
+{% endblock %}

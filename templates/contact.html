@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card card-custom p-4 shadow-sm">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="stat-icon bg-primary-subtle text-primary">
+            <i class="bi bi-envelope-fill"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold text-dark mb-0">Contact & Feedback</h3>
+            <p class="text-muted small mb-0">Have questions about HelperHub or need assistance? Send us a message.</p>
+          </div>
+        </div>
+
+        <form method="post" action="{{ url_for('contact') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Your Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" required placeholder="Full Name" value="{{ current_user.name if current_user else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control" required placeholder="name@example.com" value="{{ current_user.email if current_user else '' }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Subject</label>
+            <input type="text" name="subject" class="form-control" placeholder="e.g. Account question, feature feedback, job inquiry">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+            <textarea name="message" class="form-control" rows="5" required placeholder="Please describe your query or feedback..."></textarea>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted"><i class="bi bi-shield-lock me-1"></i> Demo environment feedback channel.</span>
+            <button type="submit" class="btn btn-primary-custom px-4">
+              <i class="bi bi-send me-1"></i> Send Feedback
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

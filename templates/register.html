@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Register – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card card-custom p-4 shadow-sm">
+        <div class="text-center mb-4">
+          <div class="stat-icon mx-auto mb-2"><i class="bi bi-person-plus-fill"></i></div>
+          <h3 class="fw-bold text-dark">Join HelperHub</h3>
+          <p class="text-muted small">Create an account as a domestic worker or household employer</p>
+        </div>
+
+        <form method="post" action="{{ url_for('register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Select Account Type</label>
+            <div class="row g-2">
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="role" id="role-worker" value="worker" checked autocomplete="off">
+                <label class="btn btn-outline-primary w-100 py-3 text-center" for="role-worker">
+                  <i class="bi bi-person-workspace d-block fs-4 mb-1"></i>
+                  <strong>Worker</strong>
+                  <div class="small text-muted" style="font-size: 0.75rem;">Looking for domestic jobs</div>
+                </label>
+              </div>
+              <div class="col-6">
+                <input type="radio" class="btn-check" name="role" id="role-employer" value="employer" autocomplete="off">
+                <label class="btn btn-outline-success w-100 py-3 text-center" for="role-employer">
+                  <i class="bi bi-house-door d-block fs-4 mb-1"></i>
+                  <strong>Employer</strong>
+                  <div class="small text-muted" style="font-size: 0.75rem;">Hiring household help</div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="reg-name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="reg-name" name="name" required placeholder="e.g. Ramesh Sharma" pattern="[A-Za-z\s]+" title="Full name can only contain letters and spaces (no digits or special symbols)" autocomplete="name">
+            <div class="form-text small text-muted">Only letters and spaces are allowed (no digits or special symbols).</div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label for="reg-email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" id="reg-email" name="email" required placeholder="name@example.com" autocomplete="email">
+            </div>
+            <div class="col-sm-6">
+              <label for="reg-phone" class="form-label fw-semibold">Mobile Number <span class="text-danger">*</span></label>
+              <input type="tel" class="form-control" id="reg-phone" name="phone" required maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="e.g. 9876543210" inputmode="numeric" title="Mobile number must be exactly 10 numeric digits" autocomplete="tel">
+              <div class="form-text small text-muted">Must be exactly 10 digits (numbers only).</div>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label for="reg-password" class="form-label fw-semibold">Password</label>
+              <input type="password" class="form-control" id="reg-password" name="password" minlength="8" required placeholder="Min 8 characters">
+            </div>
+            <div class="col-sm-6">
+              <label for="reg-confirm-password" class="form-label fw-semibold">Confirm Password</label>
+              <input type="password" class="form-control" id="reg-confirm-password" name="confirm_password" minlength="8" required placeholder="Re-enter password">
+            </div>
+          </div>
+
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="termsCheck" required>
+            <label class="form-check-label small text-muted" for="termsCheck">
+              I understand this is a domestic helper job marketplace and verification records are reviewed manually.
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary-custom w-100 py-2 mb-3">Create My Account</button>
+        </form>
+
+        <div class="text-center text-muted small">
+          Already have an account? <a href="{{ url_for('login') }}" class="text-primary fw-bold text-decoration-none">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

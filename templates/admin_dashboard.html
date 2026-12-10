@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Console – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Welcome Banner -->
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-2 border-bottom">
+    <div>
+      <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-uppercase fw-bold">Platform Administration</span>
+      <h2 class="fw-bold text-dark mb-0">System Control Hub</h2>
+      <p class="text-muted small mb-0">Review submitted documents, monitor platform users, appointments, and job moderation.</p>
+    </div>
+    <div class="text-end">
+      <span class="badge bg-light text-dark border p-2">
+        <i class="bi bi-person-check text-primary me-1"></i> Reviewer: <strong>{{ current_user.name }}</strong>
+      </span>
+    </div>
+  </div>
+
+  <!-- Metric Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number text-primary">{{ stats.total_workers }}</div>
+          <div class="stat-label">Workers</div>
+        </div>
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number text-success">{{ stats.total_employers }}</div>
+          <div class="stat-label">Employers</div>
+        </div>
+        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-building"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number text-warning">{{ stats.pending_documents }}</div>
+          <div class="stat-label">Pending Reviews</div>
+        </div>
+        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-file-earmark-text"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number text-info">{{ stats.pending_kyc }}</div>
+          <div class="stat-label">Pending Video KYC</div>
+        </div>
+        <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-camera-video"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal & Disclaimer Alert -->
+  <div class="notice-box warning mb-4">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-shield-exclamation fs-4 text-warning"></i>
+      <div>
+        <strong class="d-block text-dark">Administrative Verification Disclaimer</strong>
+        <p class="small text-muted mb-0">
+          Manual document inspection by an administrator is an internal check only. Do not represent these records as official UIDAI, police clearance, or statutory background checks.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav Tabs for Admin Sections -->
+  <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="docs-tab" data-bs-toggle="pill" data-bs-target="#docs-pane" type="button" role="tab" aria-selected="true">
+        <i class="bi bi-file-earmark-check me-1"></i> Document Reviews ({{ documents|length }})
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="kyc-tab" data-bs-toggle="pill" data-bs-target="#kyc-pane" type="button" role="tab" aria-selected="false">
+        <i class="bi bi-camera-video me-1"></i> Video KYC Requests ({{ appointments|length }})
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="users-tab" data-bs-toggle="pill" data-bs-target="#users-pane" type="button" role="tab" aria-selected="false">
+        <i class="bi bi-person-gear me-1"></i> User Management ({{ users|length }})
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="jobs-tab" data-bs-toggle="pill" data-bs-target="#jobs-pane" type="button" role="tab" aria-selected="false">
+        <i class="bi bi-briefcase me-1"></i> Job Moderation ({{ jobs|length }})
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="adminTabsContent">
+    <!-- Tab 1: Document Review Queue -->
+    <div class="tab-pane fade show active" id="docs-pane" role="tabpanel">
+      <div class="card card-custom">
+        <div class="card-header-custom">
+          <span><i class="bi bi-file-earmark-text text-primary me-2"></i> Worker Submitted Documents</span>
+          <span class="small text-muted">Stored as ordinary files outside public web root</span>
+        </div>
+        <div class="card-body-custom p-0">
+          {% if documents %}
+            <div class="table-responsive-custom">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Worker</th>
+                    <th>Document Type</th>
+                    <th>Original File</th>
+                    <th>Date Uploaded</th>
+                    <th>Status</th>
+                    <th>Inspection & Notes</th>
+                    <th>Review Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for doc in documents %}
+                    <tr>
+                      <td>
+                        <strong class="d-block text-dark">{{ doc.worker_name }}</strong>
+                        <span class="small text-muted">{{ doc.worker_email }}</span>
+                      </td>
+                      <td>
+                        <span class="badge bg-light text-dark border">{{ doc.document_type }}</span>
+                      </td>
+                      <td>
+                        <div class="small">
+                          {{ doc.original_filename }}<br>
+                          <span class="text-muted">{{ (doc.file_size / 1024)|round(1) }} KB</span>
+                        </div>
+                      </td>
+                      <td class="small text-muted">{{ doc.created_at[:10] }}</td>
+                      <td>
+                        <span class="badge-status badge-{{ doc.status|lower|replace(' ', '_') }}">
+                          {{ doc.status }}
+                        </span>
+                      </td>
+                      <td class="small" style="max-width: 200px;">
+                        {% if doc.review_note %}
+                          <span class="text-secondary">{{ doc.review_note }}</span>
+                          {% if doc.reviewer_name %}
+                            <div class="text-muted" style="font-size: 0.72rem;">By {{ doc.reviewer_name }} on {{ doc.reviewed_at[:10] }}</div>
+                          {% endif %}
+                        {% else %}
+                          <span class="text-muted fst-italic">No review notes recorded</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <div class="d-flex flex-column gap-2">
+                          <!-- Open Document (Protected Route) -->
+                          <a href="{{ url_for('admin_view_document', doc_id=doc.id) }}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.8rem;">
+                            <i class="bi bi-eye me-1"></i> Open File
+                          </a>
+
+                          <!-- Review Modal Trigger Button -->
+                          <button type="button" class="btn btn-sm btn-primary-custom py-1 px-2" style="font-size: 0.8rem;" data-bs-toggle="modal" data-bs-target="#reviewModal{{ doc.id }}">
+                            <i class="bi bi-pencil-square me-1"></i> Review
+                          </button>
+                        </div>
+
+                        <!-- Review Modal -->
+                        <div class="modal fade" id="reviewModal{{ doc.id }}" tabindex="-1" aria-labelledby="modalLabel{{ doc.id }}" aria-hidden="true">
+                          <div class="modal-dialog">
+                            <div class="modal-content">
+                              <form method="post" action="{{ url_for('review_document', doc_id=doc.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div class="modal-header">
+                                  <h5 class="modal-title fw-bold" id="modalLabel{{ doc.id }}">Manual Document Review</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                  <p class="small text-muted mb-3">
+                                    Reviewing <strong>{{ doc.document_type }}</strong> submitted by <strong>{{ doc.worker_name }}</strong>.
+                                  </p>
+
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Review Decision</label>
+                                    <select name="status" class="form-select" required>
+                                      {% for st, label in document_statuses.items() %}
+                                        <option value="{{ st }}" {% if doc.status == st %}selected{% endif %}>
+                                          {{ label }}
+                                        </option>
+                                      {% endfor %}
+                                    </select>
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Internal Review Note</label>
+                                    <textarea name="review_note" class="form-control" rows="3" placeholder="Add remarks on document clarity, name match, or requested follow-up...">{{ doc.review_note or '' }}</textarea>
+                                  </div>
+                                </div>
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                                  <button type="submit" class="btn btn-primary-custom">Save Decision</button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-5 text-center text-muted">
+              <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
+              <p class="mb-0">No worker documents currently queued for manual review.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Video KYC Queue -->
+    <div class="tab-pane fade" id="kyc-pane" role="tabpanel">
+      <div class="card card-custom">
+        <div class="card-header-custom">
+          <span><i class="bi bi-camera-video text-primary me-2"></i> Video KYC Appointment Requests</span>
+        </div>
+        <div class="card-body-custom p-0">
+          {% if appointments %}
+            <div class="table-responsive-custom">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Worker</th>
+                    <th>Requested Date & Slot</th>
+                    <th>Worker Notes</th>
+                    <th>Status</th>
+                    <th>Instructions / Meeting Info</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for a in appointments %}
+                    <tr>
+                      <td>
+                        <strong class="d-block text-dark">{{ a.worker_name }}</strong>
+                        <span class="small text-muted">{{ a.worker_phone or a.worker_email }}</span>
+                      </td>
+                      <td>
+                        <strong>{{ a.appointment_date }}</strong>
+                        <span class="small text-muted d-block">{{ a.time_slot }}</span>
+                      </td>
+                      <td class="small text-secondary">{{ a.worker_notes or 'None' }}</td>
+                      <td>
+                        <span class="badge-status badge-{{ a.status|lower }}">
+                          {{ a.status }}
+                        </span>
+                      </td>
+                      <td class="small text-muted">
+                        {{ a.meeting_instructions or 'None provided' }}
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#kycModal{{ a.id }}">
+                          Update
+                        </button>
+
+                        <!-- Modal -->
+                        <div class="modal fade" id="kycModal{{ a.id }}" tabindex="-1">
+                          <div class="modal-dialog">
+                            <div class="modal-content">
+                              <form method="post" action="{{ url_for('review_video_kyc', appt_id=a.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div class="modal-header">
+                                  <h5 class="modal-title fw-bold">Update Video Appointment</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Status</label>
+                                    <select name="status" class="form-select">
+                                      {% for st in appointment_statuses %}
+                                        <option value="{{ st }}" {% if a.status == st %}selected{% endif %}>{{ st }}</option>
+                                      {% endfor %}
+                                    </select>
+                                  </div>
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Meeting Instructions (or link placeholder)</label>
+                                    <input type="text" name="meeting_instructions" class="form-control" value="{{ a.meeting_instructions or '' }}" placeholder="e.g. Google Meet link or call guidelines">
+                                  </div>
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Internal Notes</label>
+                                    <textarea name="admin_notes" class="form-control" rows="2">{{ a.admin_notes or '' }}</textarea>
+                                  </div>
+                                </div>
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+                                  <button type="submit" class="btn btn-primary-custom">Update Appointment</button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-5 text-center text-muted">No video appointment requests yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: User Management -->
+    <div class="tab-pane fade" id="users-pane" role="tabpanel">
+      <div class="card card-custom">
+        <div class="card-header-custom">
+          <span><i class="bi bi-people text-primary me-2"></i> Registered User Accounts</span>
+        </div>
+        <div class="card-body-custom p-0">
+          <div class="table-responsive-custom">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>User ID</th>
+                  <th>Name & Contact</th>
+                  <th>Role</th>
+                  <th>Joined Date</th>
+                  <th>Account Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in users %}
+                  <tr>
+                    <td>#{{ u.id }}</td>
+                    <td>
+                      <strong class="d-block text-dark">{{ u.name }}</strong>
+                      <span class="small text-muted">{{ u.email }} &bull; {{ u.phone or 'No phone' }}</span>
+                    </td>
+                    <td>
+                      <span class="badge bg-secondary text-uppercase">{{ u.role }}</span>
+                    </td>
+                    <td class="small text-muted">{{ u.created_at[:10] }}</td>
+                    <td>
+                      {% if u.is_active %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                      {% else %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Disabled</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if u.id != current_user.id %}
+                        <form method="post" action="{{ url_for('toggle_user_status', user_id=u.id) }}" class="d-inline">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          {% if u.is_active %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Disable user account">
+                              <i class="bi bi-person-x"></i> Disable
+                            </button>
+                          {% else %}
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Reactivate user account">
+                              <i class="bi bi-person-check"></i> Reactivate
+                            </button>
+                          {% endif %}
+                        </form>
+                      {% else %}
+                        <span class="small text-muted fst-italic">Current Admin</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Job Moderation -->
+    <div class="tab-pane fade" id="jobs-pane" role="tabpanel">
+      <div class="card card-custom">
+        <div class="card-header-custom">
+          <span><i class="bi bi-briefcase text-primary me-2"></i> All Platform Job Postings</span>
+        </div>
+        <div class="card-body-custom p-0">
+          <div class="table-responsive-custom">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Job Title</th>
+                  <th>Employer</th>
+                  <th>Category</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Moderation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for j in jobs %}
+                  <tr>
+                    <td>
+                      <strong class="d-block text-dark">{{ j.title }}</strong>
+                      <span class="small text-muted">Posted {{ j.created_at[:10] }}</span>
+                    </td>
+                    <td>{{ j.employer_name }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ j.category }}</span></td>
+                    <td>{{ j.city }}</td>
+                    <td>
+                      <span class="badge-status badge-{{ j.status }}">
+                        {{ j.status }}
+                      </span>
+                    </td>
+                    <td>
+                      <form method="post" action="{{ url_for('admin_job_status', job_id=j.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        {% if j.status == 'open' %}
+                          <input type="hidden" name="status" value="closed">
+                          <button type="submit" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-slash-circle me-1"></i> Close
+                          </button>
+                        {% else %}
+                          <input type="hidden" name="status" value="open">
+                          <button type="submit" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-check-circle me-1"></i> Reopen
+                          </button>
+                        {% endif %}
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

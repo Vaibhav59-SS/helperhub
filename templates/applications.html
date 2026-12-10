@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-2 border-bottom">
+    <div>
+      <h2 class="fw-bold text-dark mb-1">Your Job Applications</h2>
+      <p class="text-muted small mb-0">Track responses, employer review statuses, and withdraw eligible submissions.</p>
+    </div>
+    <a href="{{ url_for('jobs') }}" class="btn btn-primary-custom btn-sm">
+      <i class="bi bi-search me-1"></i> Browse More Jobs
+    </a>
+  </div>
+
+  <!-- Status Filter Pills -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('applications') }}" class="category-pill {% if not status_filter %}active{% endif %}">
+      All Applications ({{ applications|length }})
+    </a>
+    {% for st in application_statuses %}
+      <a href="{{ url_for('applications', status=st) }}" class="category-pill {% if status_filter == st %}active{% endif %}">
+        {{ st }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Applications List -->
+  <div class="card card-custom">
+    <div class="card-body-custom p-0">
+      {% if applications %}
+        <div class="table-responsive-custom">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Job & Role</th>
+                <th>Employer</th>
+                <th>Salary & Proposed</th>
+                <th>Date Applied</th>
+                <th>Application Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in applications %}
+                <tr>
+                  <td>
+                    <strong class="d-block text-dark">{{ a.title }}</strong>
+                    <span class="small text-muted">{{ a.category }} &bull; <i class="bi bi-geo-alt text-danger me-1"></i>{{ a.city }}</span>
+                    {% if a.note %}
+                      <div class="small text-secondary mt-1 fst-italic">"{{ a.note }}"</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if a.company_name %}
+                      <strong class="d-block text-dark"><i class="bi bi-buildings text-primary me-1"></i>{{ a.company_name }}</strong>
+                      <span class="small text-muted">{{ a.employer_name }}</span>
+                    {% else %}
+                      <span class="text-dark">{{ a.employer_name }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="small">
+                      <span class="text-muted">Offered:</span> {{ a.salary_range or 'Competitive' }}<br>
+                      {% if a.proposed_salary %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mt-1">
+                          You asked: {{ a.proposed_salary }}
+                        </span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="small text-muted">{{ a.created_at[:10] }}</td>
+                  <td>
+                    <span class="badge-status badge-{{ a.status|lower|replace(' ', '_') }}">
+                      {{ a.status }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <!-- Message / Negotiate -->
+                      <a href="{{ url_for('messages', other_id=a.employer_id) }}" class="btn btn-sm btn-outline-primary" title="Message & Negotiate Terms">
+                        <i class="bi bi-chat-text me-1"></i> Negotiate
+                      </a>
+
+                      <!-- Withdraw Button -->
+                      {% if a.status in ('Applied', 'Under Review') %}
+                        <form method="post" action="{{ url_for('withdraw_application', app_id=a.id) }}" class="d-inline" onsubmit="return confirm('Withdraw your application for {{ a.title }}?');">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <button type="submit" class="btn btn-sm btn-outline-danger" title="Withdraw Application">
+                            Withdraw
+                          </button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-5 text-center text-muted">
+          <i class="bi bi-folder2-open fs-1 text-secondary d-block mb-3"></i>
+          <h5 class="fw-bold text-dark">No Applications Found</h5>
+          <p class="text-muted small mb-3">You don't have any applications matching the selected criteria.</p>
+          <a href="{{ url_for('jobs') }}" class="btn btn-primary-custom">Browse Available Jobs</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

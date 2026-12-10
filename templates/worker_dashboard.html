@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Worker Dashboard – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Welcome Banner -->
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-2 border-bottom">
+    <div>
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle text-uppercase fw-bold">Worker Portal</span>
+      <h2 class="fw-bold text-dark mb-0">Hello, {{ current_user.name }}</h2>
+      <p class="text-muted small mb-0">Manage your applications, job search, documents, and messages.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('jobs') }}" class="btn btn-primary-custom btn-sm">
+        <i class="bi bi-search me-1"></i> Search Jobs
+      </a>
+      <a href="{{ url_for('profile') }}" class="btn btn-secondary-custom btn-sm">
+        <i class="bi bi-pencil-square me-1"></i> Edit Profile
+      </a>
+    </div>
+  </div>
+
+  <!-- Metric Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number">{{ app_counts.total }}</div>
+          <div class="stat-label">Applications</div>
+        </div>
+        <div class="stat-icon"><i class="bi bi-send-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number text-primary">{{ app_counts.under_review + app_counts.shortlisted }}</div>
+          <div class="stat-label">In Review / Shortlist</div>
+        </div>
+        <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-clock-history"></i></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number text-success">{{ app_counts.accepted }}</div>
+          <div class="stat-label">Accepted Offers</div>
+        </div>
+        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number text-warning">{{ documents|length }}</div>
+          <div class="stat-label">Documents Submitted</div>
+        </div>
+        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-file-earmark-check"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Main Left Column: Applications & Messages -->
+    <div class="col-lg-8">
+      <!-- Applications Card -->
+      <div class="card card-custom mb-4">
+        <div class="card-header-custom">
+          <span><i class="bi bi-file-earmark-text text-primary me-2"></i> Your Recent Applications</span>
+          <a href="{{ url_for('applications') }}" class="small text-decoration-none">View All ({{ applications|length }})</a>
+        </div>
+        <div class="card-body-custom p-0">
+          {% if applications %}
+            <div class="table-responsive-custom">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Job Title</th>
+                    <th>Employer</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for a in applications[:5] %}
+                    <tr>
+                      <td>
+                        <strong class="d-block text-dark">{{ a.title }}</strong>
+                        <span class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ a.city }} &bull; {{ a.salary_range }}</span>
+                      </td>
+                      <td>
+                        {% if a.company_name %}
+                          <span class="d-block fw-semibold text-dark"><i class="bi bi-buildings text-primary me-1"></i>{{ a.company_name }}</span>
+                          <span class="text-muted" style="font-size: 0.72rem;">{{ a.employer_name }}</span>
+                        {% else %}
+                          <span class="text-dark">{{ a.employer_name }}</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <span class="badge-status badge-{{ a.status|lower|replace(' ', '_') }}">
+                          {{ a.status }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="d-flex gap-1 align-items-center">
+                          <a href="{{ url_for('messages', other_id=a.employer_id) }}" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;" title="Chat & Negotiate Offer">
+                            <i class="bi bi-chat-dots"></i>
+                          </a>
+                          {% if a.status in ('Applied', 'Under Review') %}
+                            <form method="post" action="{{ url_for('withdraw_application', app_id=a.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to withdraw this application?');">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                              <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.75rem;" title="Withdraw Application">
+                                <i class="bi bi-x-circle"></i>
+                              </button>
+                            </form>
+                          {% endif %}
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-center text-muted">
+              <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+              <p class="mb-2">You haven't submitted any job applications yet.</p>
+              <a href="{{ url_for('jobs') }}" class="btn btn-sm btn-primary-custom">Explore Open Jobs</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Recent Messages -->
+      <div class="card card-custom">
+        <div class="card-header-custom">
+          <span><i class="bi bi-chat-dots text-primary me-2"></i> Recent Conversations</span>
+          <a href="{{ url_for('conversations_list') }}" class="small text-decoration-none">Open Inbox</a>
+        </div>
+        <div class="card-body-custom p-0">
+          {% if conversations %}
+            <ul class="list-group list-group-flush">
+              {% for m in conversations %}
+                <li class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong class="d-block text-dark">{{ m.sender_name }}</strong>
+                    <p class="small text-muted mb-0 text-truncate" style="max-width: 400px;">{{ m.body }}</p>
+                    {% if m.salary_proposal %}
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mt-1" style="font-size: 0.75rem;">
+                        Salary: {{ m.salary_proposal }}
+                      </span>
+                    {% endif %}
+                  </div>
+                  <a href="{{ url_for('messages', other_id=m.sender_id) }}" class="btn btn-sm btn-outline-primary">
+                    Reply
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="p-4 text-center text-muted">
+              <i class="bi bi-chat-left-text fs-2 d-block mb-2 text-secondary"></i>
+              <p class="small mb-0">Messages from employers who review your application will appear here.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Profile Summary & Verification Widget -->
+    <div class="col-lg-4">
+      <!-- Profile Card -->
+      <div class="card card-custom mb-4">
+        <div class="card-header-custom">
+          <span><i class="bi bi-person-badge text-primary me-2"></i> Profile Overview</span>
+        </div>
+        <div class="card-body-custom">
+          {% if profile and profile.skills %}
+            <h6 class="fw-bold text-dark mb-1">{{ current_user.name }}</h6>
+            <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ profile.city or 'City not set' }} &bull; {{ profile.experience_years }} years experience</p>
+            <div class="mb-3">
+              <label class="small text-muted fw-bold d-block mb-1">Skills:</label>
+              <div class="d-flex flex-wrap gap-1">
+                {% for s in profile.skills.split(',') %}
+                  <span class="badge bg-light text-dark border">{{ s.strip() }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="small mb-3">
+              <strong>Expected Salary:</strong> {{ profile.expected_salary or 'Not specified' }}<br>
+              <strong>Schedule:</strong> {{ profile.preferred_job_type }}
+            </div>
+          {% else %}
+            <div class="alert alert-warning small py-2 mb-3">
+              <i class="bi bi-exclamation-triangle me-1"></i> Your profile is incomplete. Add your skills and experience to attract employers.
+            </div>
+          {% endif %}
+          <a href="{{ url_for('profile') }}" class="btn btn-outline-primary w-100 btn-sm fw-bold">Update Profile</a>
+        </div>
+      </div>
+
+      <!-- Verification Status Card -->
+      <div class="card card-custom mb-4">
+        <div class="card-header-custom">
+          <span><i class="bi bi-shield-check text-primary me-2"></i> Document Verification</span>
+          <a href="{{ url_for('verification') }}" class="small text-decoration-none">Manage</a>
+        </div>
+        <div class="card-body-custom">
+          {% if documents %}
+            <ul class="list-unstyled mb-3">
+              {% for doc in documents[:3] %}
+                <li class="border-bottom pb-2 mb-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <strong class="small text-dark">{{ doc.document_type }}</strong>
+                    <span class="badge-status badge-{{ doc.status|lower|replace(' ', '_') }} py-0 px-2" style="font-size: 0.7rem;">
+                      {{ doc.status }}
+                    </span>
+                  </div>
+                  {% if doc.review_note %}
+                    <div class="small text-muted fst-italic mt-1" style="font-size: 0.75rem;">
+                      Note: {{ doc.review_note }}
+                    </div>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-muted mb-3">No supporting documents uploaded yet. Submitting ID copies gives employers extra confidence.</p>
+          {% endif %}
+          <a href="{{ url_for('verification') }}" class="btn btn-outline-success w-100 btn-sm fw-bold">
+            <i class="bi bi-upload me-1"></i> Upload Document
+          </a>
+        </div>
+      </div>
+
+      <!-- Video KYC Appointment Card -->
+      <div class="card card-custom">
+        <div class="card-header-custom">
+          <span><i class="bi bi-camera-video text-primary me-2"></i> Video KYC Appointment</span>
+          <a href="{{ url_for('video_kyc') }}" class="small text-decoration-none">Details</a>
+        </div>
+        <div class="card-body-custom">
+          {% if appointments %}
+            {% set latest_appt = appointments[0] %}
+            <div class="p-2 bg-light rounded border mb-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold small">{{ latest_appt.appointment_date }}</span>
+                <span class="badge-status badge-{{ latest_appt.status|lower }} py-0 px-2" style="font-size: 0.7rem;">
+                  {{ latest_appt.status }}
+                </span>
+              </div>
+              <div class="small text-muted mt-1">Slot: {{ latest_appt.time_slot }}</div>
+              {% if latest_appt.meeting_instructions %}
+                <div class="small text-primary mt-1">Instructions: {{ latest_appt.meeting_instructions }}</div>
+              {% endif %}
+            </div>
+          {% else %}
+            <p class="small text-muted mb-3">Schedule a convenient time slot for a manual video verification interview.</p>
+          {% endif %}
+          <a href="{{ url_for('video_kyc') }}" class="btn btn-outline-secondary w-100 btn-sm fw-bold">
+            Book Appointment
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

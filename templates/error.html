@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ code }} – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5 text-center">
+      <div class="card card-custom p-5 shadow-sm">
+        <div class="stat-icon mx-auto mb-3" style="width: 64px; height: 64px; font-size: 2rem;">
+          {% if code == 404 %}
+            <i class="bi bi-compass text-primary"></i>
+          {% elif code == 403 %}
+            <i class="bi bi-shield-x text-danger"></i>
+          {% elif code == 400 %}
+            <i class="bi bi-exclamation-octagon text-warning"></i>
+          {% else %}
+            <i class="bi bi-tools text-secondary"></i>
+          {% endif %}
+        </div>
+
+        <h1 class="display-4 fw-bold text-dark mb-1">{{ code }}</h1>
+        <h4 class="fw-bold text-dark mb-3">{{ title or 'Something Went Wrong' }}</h4>
+        <p class="text-muted mb-4">{{ message or 'The requested action could not be completed.' }}</p>
+
+        <div class="d-flex justify-content-center gap-2">
+          <a href="{{ url_for('home') }}" class="btn btn-primary-custom">
+            <i class="bi bi-house-door me-1"></i> Return Home
+          </a>
+          <button type="button" onclick="history.back()" class="btn btn-outline-secondary">
+            Go Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

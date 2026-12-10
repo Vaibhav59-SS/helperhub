@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Video KYC Appointment – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+        <div>
+          <h2 class="fw-bold text-dark mb-1"><i class="bi bi-camera-video text-primary me-2"></i> Video KYC Appointment Center</h2>
+          <p class="text-muted small mb-0">Schedule an appointment slot for a manual verification conversation.</p>
+        </div>
+        <a href="{{ url_for('worker_dashboard') }}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i> Dashboard
+        </a>
+      </div>
+
+      <!-- Legal / Transparency Notice -->
+      <div class="notice-box shadow-sm mb-4">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi bi-info-circle-fill text-primary fs-3"></i>
+          <div>
+            <strong class="d-block text-dark">Appointment Workflow Demonstration</strong>
+            <p class="small text-muted mb-0">
+              This module manages appointment scheduling and availability. Live video streaming, automated face matching, or biometric identity verification are external features reserved for future authorized provider integration.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Request Form Column -->
+        <div class="col-md-5">
+          <div class="card card-custom p-4 shadow-sm">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-calendar-plus me-2 text-primary"></i> Request Appointment</h5>
+
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Preferred Date <span class="text-danger">*</span></label>
+                <input type="date" name="appointment_date" class="form-control" required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Preferred Time Slot <span class="text-danger">*</span></label>
+                <select name="time_slot" class="form-select" required>
+                  <option value="Morning (10:00 AM - 12:00 PM)">Morning (10:00 AM - 12:00 PM)</option>
+                  <option value="Afternoon (02:00 PM - 04:00 PM)">Afternoon (02:00 PM - 04:00 PM)</option>
+                  <option value="Evening (05:00 PM - 07:00 PM)">Evening (05:00 PM - 07:00 PM)</option>
+                  <option value="Weekend Special Slot">Weekend Special Slot</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Notes / Languages Spoken</label>
+                <textarea name="worker_notes" class="form-control" rows="3" placeholder="e.g. Hindi / Marathi / English spoken. Available on WhatsApp or Google Meet."></textarea>
+              </div>
+
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" name="consent" id="consentKyc" value="yes" required>
+                <label class="form-check-label small text-muted" for="consentKyc">
+                  I consent to scheduling this manual video verification placeholder.
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary-custom w-100 py-2">
+                <i class="bi bi-calendar-check me-1"></i> Request Appointment
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Appointment History Column -->
+        <div class="col-md-7">
+          <div class="card card-custom shadow-sm h-100">
+            <div class="card-header-custom">
+              <span><i class="bi bi-clock-history text-primary me-2"></i> Appointment History</span>
+              <span class="badge bg-light text-dark border">{{ appointments|length }} Total</span>
+            </div>
+            <div class="card-body-custom p-0">
+              {% if appointments %}
+                <div class="table-responsive-custom">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Date & Slot</th>
+                        <th>Status</th>
+                        <th>Instructions / Details</th>
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for a in appointments %}
+                        <tr>
+                          <td>
+                            <strong class="d-block text-dark">{{ a.appointment_date }}</strong>
+                            <span class="small text-muted">{{ a.time_slot }}</span>
+                          </td>
+                          <td>
+                            <span class="badge-status badge-{{ a.status|lower }}">
+                              {{ a.status }}
+                            </span>
+                          </td>
+                          <td class="small" style="max-width: 180px;">
+                            {% if a.meeting_instructions %}
+                              <span class="text-primary fw-semibold">{{ a.meeting_instructions }}</span>
+                            {% elif a.admin_notes %}
+                              <span class="text-muted">{{ a.admin_notes }}</span>
+                            {% else %}
+                              <span class="text-muted fst-italic">Awaiting admin review</span>
+                            {% endif %}
+                          </td>
+                          <td class="text-end">
+                            {% if a.status in ('Requested', 'Approved') %}
+                              <form method="post" action="{{ url_for('cancel_video_kyc', appt_id=a.id) }}" class="d-inline" onsubmit="return confirm('Cancel this appointment?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancel Appointment">
+                                  Cancel
+                                </button>
+                              </form>
+                            {% else %}
+                              <span class="small text-muted">&mdash;</span>
+                            {% endif %}
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <div class="p-5 text-center text-muted">
+                  <i class="bi bi-camera-video fs-1 text-secondary d-block mb-3"></i>
+                  <h6 class="fw-bold text-dark">No Appointments Scheduled</h6>
+                  <p class="small text-muted mb-0">Use the form to book an appointment with our verification team.</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

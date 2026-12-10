@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('jobs') }}" class="text-decoration-none">Jobs</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('jobs', category=job.category) }}" class="text-decoration-none">{{ job.category }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Left Column: Job Specifications & Employer Info -->
+    <div class="col-lg-8">
+      <div class="card card-custom p-4 mb-4">
+        <!-- Title & Badges -->
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+          <div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-2">{{ job.category }}</span>
+            <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt text-danger me-1"></i>{{ job.city }}</span>
+            <span class="badge bg-light text-dark border ms-1"><i class="bi bi-clock me-1"></i>{{ job.work_schedule }}</span>
+          </div>
+          <span class="badge-status badge-{{ job.status }}">{{ job.status }}</span>
+        </div>
+
+        <h2 class="fw-bold text-dark mb-2">{{ job.title }}</h2>
+        <div class="d-flex align-items-center gap-2 text-muted small mb-4 flex-wrap">
+          {% if job.company_name %}
+            <span><i class="bi bi-buildings-fill text-primary me-1"></i>Company: <strong>{{ job.company_name }}</strong></span>
+            {% if job.company_type %}<span class="badge bg-secondary-subtle text-secondary border" style="font-size: 0.7rem;">{{ job.company_type }}</span>{% endif %}
+            <span>&bull;</span>
+            <span><i class="bi bi-person me-1"></i>Posted by {{ job.employer_name }}</span>
+          {% else %}
+            <span><i class="bi bi-person-fill text-secondary me-1"></i>Posted by <strong>{{ job.employer_name }}</strong></span>
+          {% endif %}
+          <span>&bull;</span>
+          <span><i class="bi bi-calendar3 me-1"></i>Posted on {{ job.created_at[:10] }}</span>
+          {% if job.deadline %}
+            <span>&bull;</span>
+            <span class="text-danger"><i class="bi bi-hourglass-split me-1"></i>Apply by {{ job.deadline }}</span>
+          {% endif %}
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Job Highlights Grid -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded border">
+              <span class="small text-muted d-block">Offered Pay</span>
+              <strong class="text-success fs-5">{{ job.salary_range or 'Competitive' }}</strong>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded border">
+              <span class="small text-muted d-block">Work Schedule</span>
+              <strong class="text-dark">{{ job.work_schedule }}</strong>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded border">
+              <span class="small text-muted d-block">Experience Needed</span>
+              <strong class="text-dark">{{ job.experience_required or 'Any Experience' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <h5 class="fw-bold text-dark mb-2">Job Description & Responsibilities</h5>
+        <div class="text-secondary mb-4" style="line-height: 1.7; white-space: pre-line;">
+          {{ job.description }}
+        </div>
+
+        <!-- Required Skills -->
+        {% if job.required_skills %}
+          <h5 class="fw-bold text-dark mb-2">Required Skills & Competencies</h5>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            {% for sk in job.required_skills.split(',') %}
+              <span class="badge bg-light text-dark border px-3 py-2 fs-6 fw-normal">{{ sk.strip() }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- Benefits & Perks Offered -->
+        {% if job.benefits_offered %}
+          <div class="p-3 bg-light rounded border mb-4">
+            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-gift text-primary me-2"></i>Benefits & Perks Provided</h6>
+            <div class="text-secondary small" style="white-space: pre-line;">{{ job.benefits_offered }}</div>
+          </div>
+        {% endif %}
+
+        <!-- Employer / Company Profile -->
+        <div class="p-4 bg-light rounded border mt-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h5 class="fw-bold text-dark mb-0">
+              <i class="bi bi-buildings text-primary me-2"></i>
+              {% if job.company_name %}About {{ job.company_name }}{% else %}About the Employer / Household{% endif %}
+            </h5>
+            {% if job.company_type %}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ job.company_type }}</span>
+            {% endif %}
+          </div>
+          {% if job.industry or job.website %}
+            <div class="small text-muted mb-2">
+              {% if job.industry %}<span class="me-3"><i class="bi bi-tag me-1"></i>Industry: <strong>{{ job.industry }}</strong></span>{% endif %}
+              {% if job.website %}<span><i class="bi bi-globe me-1"></i><a href="{{ job.website }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">{{ job.website }}</a></span>{% endif %}
+            </div>
+          {% endif %}
+          {% if job.employer_address %}
+            <div class="small text-muted mb-2">
+              <i class="bi bi-geo-alt me-1"></i>Address: {{ job.employer_address }}
+            </div>
+          {% endif %}
+          {% if job.employer_about %}
+            <div class="text-secondary small mt-2" style="white-space: pre-line;">{{ job.employer_about }}</div>
+          {% else %}
+            <p class="text-muted small mb-0 mt-2">Verified registered hiring entity on the HelperHub employment network.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Apply Widget / Status -->
+    <div class="col-lg-4">
+      <div class="card card-custom p-4 shadow-sm sticky-top" style="top: 85px;">
+        {% if current_user and current_user.role == 'employer' and current_user.id == job.employer_id %}
+          <!-- Employer viewing their own job -->
+          <div class="text-center py-2">
+            <span class="badge bg-success-subtle text-success border border-success-subtle mb-2">Your Job Posting</span>
+            <h5 class="fw-bold text-dark">Manage This Job</h5>
+            <p class="small text-muted mb-3">You posted this listing. You can edit details or view applications received.</p>
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('edit_job', job_id=job.id) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil me-1"></i> Edit Details
+              </a>
+              <a href="{{ url_for('employer_dashboard') }}" class="btn btn-primary-custom">
+                <i class="bi bi-speedometer2 me-1"></i> Employer Dashboard
+              </a>
+            </div>
+          </div>
+
+        {% elif user_application %}
+          <!-- Worker who has already applied -->
+          <div class="text-center py-2">
+            <div class="stat-icon bg-success-subtle text-success mx-auto mb-2"><i class="bi bi-check2-all"></i></div>
+            <h5 class="fw-bold text-dark">Application Submitted</h5>
+            <p class="small text-muted mb-3">You applied on {{ user_application.created_at[:10] }}.</p>
+            
+            <div class="p-3 bg-light rounded border mb-3 text-start small">
+              <div class="d-flex justify-content-between mb-1">
+                <strong>Current Status:</strong>
+                <span class="badge-status badge-{{ user_application.status|lower|replace(' ', '_') }}">
+                  {{ user_application.status }}
+                </span>
+              </div>
+              {% if user_application.proposed_salary %}
+                <div class="mb-1"><strong>Your Proposed Salary:</strong> {{ user_application.proposed_salary }}</div>
+              {% endif %}
+              {% if user_application.note %}
+                <div><strong>Your Note:</strong> {{ user_application.note }}</div>
+              {% endif %}
+            </div>
+
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('messages', other_id=job.employer_id) }}" class="btn btn-primary-custom">
+                <i class="bi bi-chat-dots me-1"></i> Message Employer
+              </a>
+              <a href="{{ url_for('applications') }}" class="btn btn-outline-secondary btn-sm">
+                View My Applications
+              </a>
+            </div>
+          </div>
+
+        {% elif current_user and current_user.role == 'worker' %}
+          <!-- Worker ready to apply -->
+          <h5 class="fw-bold text-dark mb-1">Apply for This Position</h5>
+          <p class="small text-muted mb-3">Send your application note and discuss salary expectation directly.</p>
+
+          <form method="post" action="{{ url_for('apply_job', job_id=job.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Salary Expectation / Proposal</label>
+              <input type="text" name="proposed_salary" class="form-control" placeholder="e.g. ₹18,000 / month or Hourly rate" value="{{ job.salary_range }}">
+              <div class="form-text small" style="font-size: 0.75rem;">You can negotiate further in private messages.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Cover Note / Introduction</label>
+              <textarea name="note" class="form-control" rows="4" placeholder="Briefly introduce yourself, availability, and relevant household experience..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary-custom w-100 py-2">
+              <i class="bi bi-send me-1"></i> Submit Application
+            </button>
+          </form>
+
+        {% elif not current_user %}
+          <!-- Anonymous user -->
+          <div class="text-center py-2">
+            <div class="stat-icon mx-auto mb-2"><i class="bi bi-person-lock"></i></div>
+            <h5 class="fw-bold text-dark">Interested in this role?</h5>
+            <p class="small text-muted mb-3">Sign in as a worker to apply and contact the household.</p>
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('login', next=request.path) }}" class="btn btn-primary-custom">Sign In to Apply</a>
+              <a href="{{ url_for('register') }}" class="btn btn-outline-secondary">Create Worker Account</a>
+            </div>
+          </div>
+
+        {% else %}
+          <!-- Other role, e.g. Admin -->
+          <div class="text-center py-2 text-muted">
+            <p class="small mb-0">Signed in as <strong>{{ current_user.role }}</strong>.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

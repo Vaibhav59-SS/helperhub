@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Document Verification Center – HelperHub{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+        <div>
+          <h2 class="fw-bold text-dark mb-1"><i class="bi bi-shield-check text-primary me-2"></i> Document Verification Center</h2>
+          <p class="text-muted small mb-0">Submit copies of supporting documents for manual administrative review.</p>
+        </div>
+        <a href="{{ url_for('worker_dashboard') }}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i> Dashboard
+        </a>
+      </div>
+
+      <!-- Legal / Transparency Notice Box -->
+      <div class="notice-box shadow-sm mb-4">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi bi-info-circle-fill text-primary fs-3"></i>
+          <div>
+            <strong class="d-block text-dark">About HelperHub Document Reviews</strong>
+            <p class="small text-muted mb-1">
+              Documents uploaded here are reviewed manually by platform administrators. Uploaded files are stored in an ordinary private document directory for inspection.
+            </p>
+            <p class="small text-muted mb-0">
+              <strong>Security & Privacy:</strong> Never submit unmasked sensitive numbers. Manual review indicates administrative visual inspection and is not an official government verification or police clearance.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Upload Form Column -->
+        <div class="col-md-5">
+          <div class="card card-custom p-4 shadow-sm">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-cloud-arrow-up me-2 text-primary"></i> Upload Supporting Document</h5>
+
+            <form method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Document Type <span class="text-danger">*</span></label>
+                <select name="document_type" class="form-select" required>
+                  <option value="Aadhaar / ID Card (Masked)">Aadhaar / National ID (Masked)</option>
+                  <option value="PAN Card (Masked)">PAN Card (Masked)</option>
+                  <option value="Police Clearance Certificate">Police Clearance Certificate</option>
+                  <option value="Driving License">Driving License</option>
+                  <option value="Prior Experience Certificate">Prior Experience Certificate</option>
+                  <option value="Other Supporting Document">Other Supporting Document</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Select File (PDF, PNG, JPG, JPEG) <span class="text-danger">*</span></label>
+                <input type="file" name="document" class="form-control" accept=".pdf,.png,.jpg,.jpeg" required>
+                <div class="form-text small" style="font-size: 0.72rem;">Maximum file size: 8 MB. Ordinary file storage.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Notes / Description (Optional)</label>
+                <textarea name="note" class="form-control" rows="2" placeholder="e.g. Masked ID ending in 1234 or reference details..."></textarea>
+              </div>
+
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" name="consent" id="consentCheck" value="yes" required>
+                <label class="form-check-label small text-muted" for="consentCheck">
+                  I consent to submitting this document for internal administrative review.
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary-custom w-100 py-2">
+                <i class="bi bi-upload me-1"></i> Submit for Review
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Document History Column -->
+        <div class="col-md-7">
+          <div class="card card-custom shadow-sm h-100">
+            <div class="card-header-custom">
+              <span><i class="bi bi-clock-history text-primary me-2"></i> Your Submitted Documents</span>
+              <span class="badge bg-light text-dark border">{{ documents|length }} Total</span>
+            </div>
+            <div class="card-body-custom p-0">
+              {% if documents %}
+                <div class="table-responsive-custom">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Document</th>
+                        <th>Uploaded</th>
+                        <th>Status</th>
+                        <th>Reviewer Notes</th>
+                        <th class="text-end">File</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for d in documents %}
+                        <tr>
+                          <td>
+                            <strong class="d-block text-dark">{{ d.document_type }}</strong>
+                            <span class="small text-muted">{{ d.original_filename }} &bull; {{ (d.file_size / 1024)|round(1) }} KB</span>
+                          </td>
+                          <td class="small text-muted">{{ d.created_at[:10] }}</td>
+                          <td>
+                            <span class="badge-status badge-{{ d.status|lower|replace(' ', '_') }}">
+                              {{ d.status }}
+                            </span>
+                          </td>
+                          <td class="small" style="max-width: 150px;">
+                            {% if d.review_note %}
+                              <span class="text-secondary">{{ d.review_note }}</span>
+                            {% else %}
+                              <span class="text-muted fst-italic">Pending review</span>
+                            {% endif %}
+                          </td>
+                          <td class="text-end">
+                            <a href="{{ url_for('download_worker_document', doc_id=d.id) }}" class="btn btn-sm btn-outline-secondary" title="Download Document">
+                              <i class="bi bi-download"></i>
+                            </a>
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <div class="p-5 text-center text-muted">
+                  <i class="bi bi-file-earmark-arrow-up fs-1 text-secondary d-block mb-3"></i>
+                  <h6 class="fw-bold text-dark">No Documents Submitted Yet</h6>
+                  <p class="small text-muted mb-0">Upload a masked identity card or experience certificate using the form on the left.</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
