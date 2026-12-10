@@ -1,0 +1,60 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables
+.env
+
+# SQLite databases & uploads (keep sensitive data out of git)
+*.db
+*.db-*
+*.sqlite3
+*.sqlite3-*
+instance/*.sqlite3
+instance/*.sqlite3-*
+instance/*.db
+instance/test_uploads/
+uploads/documents/*
+!uploads/documents/.gitkeep
+!instance/.gitkeep
+helperhub_export.sql
+
+# Vercel
+.vercel
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Testing & logs
+.pytest_cache/
+*.log
